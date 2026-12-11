@@ -10,5 +10,8 @@ html.native-lyrics-window:not(.lyrics-component) .dp-lyrics,html.native-lyrics-w
 html.lyrics-component .dp-lyrics{inset:0;transform:none;width:100%;height:100%;max-height:none;resize:none;border-radius:14px}html.lyrics-component .dp-lyrics-toggle{bottom:auto;top:8px}html.lyrics-component .dp-lyrics-head{cursor:default}
 @media(max-width:650px){.dp-lyrics{bottom:180px;height:220px;max-height:38vh;--lyrics-size:21px}.dp-lyrics-head{padding:7px 10px}.dp-lyrics-body{padding-inline:12px}.dp-lyrics-foot{gap:5px}}
 @media(prefers-reduced-motion:reduce){.dp-lyrics-line{transition:none}}
+html.lyrics-component body > :not(#dpLyrics):not(.dp-lyrics-toggle){display:none!important}
+html.lyrics-component .dp-lyrics-foot{padding-right:28px}
+html.lyrics-component .dp-lyrics-toggle{max-width:100%;white-space:nowrap;top:50%;transform:translate(-50%,-50%)}
 
 html.overlay-live .dp-lyrics,html.overlay-mode .dp-lyrics{background:rgba(15,23,42,.7);box-shadow:0 0 18px rgba(22,199,183,.18),0 10px 28px rgba(0,0,0,.28)}

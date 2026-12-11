@@ -37,8 +37,13 @@ export function trackSignature(status) {
 }
 
 export function createLyricsPanel({ storage = window.ccStorage, fetcher = window.fetch.bind(window), now = () => performance.now() } = {}) {
-  const component = new URLSearchParams(location.search).get('component');
-  if (component && component !== 'music_lyrics') return { setActive() {}, setStatus() {}, destroy() {} };
+  const params = new URLSearchParams(location.search);
+  const component = params.get('component');
+  const nativeDock = params.get('nativeLyrics') === '2';
+  if ((nativeDock && !component) || (component && component !== 'music_lyrics')) {
+    return { setActive() {}, setStatus() {}, destroy() {} };
+  }
+  if (component === 'music_lyrics') document.documentElement.classList.add('lyrics-component');
   if (document.getElementById('dpLyrics')) return window.dpLyrics;
   const read = (key, fallback) => { try { return storage?.getItem(key) ?? fallback; } catch { return fallback; } };
   const save = (key, value) => { try { storage?.setItem(key, String(value)); } catch {} };
@@ -81,6 +86,7 @@ export function createLyricsPanel({ storage = window.ccStorage, fetcher = window
   let offset = Math.min(10000, Math.max(-10000, Number(read('dp_lyrics_offset', '0')) || 0));
   let status = null, received = 0, key = '', loaded = '', lines = [], nodes = [], current = -2;
   let controller = null, requestVersion = 0, autoFollow = true, timer = null;
+  let reportedCompact;
   const nativeMain = () => !component && document.documentElement.classList.contains('native-lyrics-window');
   const visible = () => enabled && !!key && !collapsed && !nativeMain();
   const updateControls = () => {
@@ -157,6 +163,10 @@ export function createLyricsPanel({ storage = window.ccStorage, fetcher = window
     }
   }
   function refresh() {
+    if (nativeDock && component === 'music_lyrics' && reportedCompact !== collapsed) {
+      reportedCompact = collapsed;
+      console.log(collapsed ? '[LYRICS_COMPACT]' : '[LYRICS_EXPANDED]');
+    }
     panel.hidden = !visible(); toggle.hidden = !(enabled && key && collapsed && !nativeMain());
     if (visible()) { if (!timer) timer = setInterval(tick, 100); void load(); }
     else { clearInterval(timer); timer = null; stopRequest(); }
@@ -198,7 +208,7 @@ export function createLyricsPanel({ storage = window.ccStorage, fetcher = window
         title.textContent = value?.song ? `${value.artist} — ${value.song}` : '';
         title.title = title.textContent; body.replaceChildren();
       }
-      refresh(); tick(true);
+      refresh(); tick();
     },
     destroy() { stopRequest(); clearInterval(timer); panel.remove(); toggle.remove(); }
   };
