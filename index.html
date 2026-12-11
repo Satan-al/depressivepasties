@@ -5,6 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DepressivePasties</title>
+  <link rel="stylesheet" href="./music-lyrics.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2809,6 +2810,12 @@ html.component-mode #dpGameMapPanel{
       }
       hideOverlayStage();
       document.body.style.background = 'transparent';
+    }
+    else if (comp === 'music_lyrics') {
+      document.documentElement.classList.add('lyrics-component');
+      document.querySelectorAll('#music-ui-container, #vote-zones-container, #host-music-controls, #now-playing, #overlayEmojiPanel')
+        .forEach(el => { if (el) el.style.setProperty('display', 'none', 'important'); });
+      hideOverlayStage();
     }
     else if (comp === 'music_player') {
       // Панель плеера (play/pause, перемотка)
@@ -13754,6 +13761,7 @@ function boot(){
 </script>
 <script type="module">
   import { ref, onValue, set, push, update, remove, get, onDisconnect } from "./dp-realtime.js";
+  import { createLyricsPanel } from "./music-lyrics.js?v=1";
   const LOST_AFTER_MS = 10 * 60 * 1000;
   const GONE_AFTER_MS = 30 * 60 * 1000;
 
@@ -13775,6 +13783,7 @@ function boot(){
 
     const musicPath = 'sessions/DepressivePasties/music';
     const musicRef = ref(music_db, musicPath);
+    const lyrics = createLyricsPanel();
     const musicPresencePath = 'sessions/DepressivePasties/presence';
 
     function _musicClientUid(){
@@ -13887,6 +13896,7 @@ function boot(){
       const wasActive = _musicActive;
       _lastMusicActive = isActive;
       _musicActive = isActive;
+      lyrics.setActive(isActive);
       document.body.classList.toggle('music-active', isActive);
       _syncNowPlayingVisibility();
       if (_lastMusicActive === isActive && wasActive === isActive) return;
@@ -14106,6 +14116,7 @@ function boot(){
     // ========== СТАТУС ==========
     onValue(ref(music_db, `${musicPath}/status`), async (snap) => {
       const status = snap.val();
+      lyrics.setStatus(status);
       if (!status) return;
 
       const nowPlaying = document.getElementById('now-playing');
